@@ -4,7 +4,11 @@ packages: .
           ./prof
           ./quest-plugin
 
-with-compiler: ghc
+with-compiler: ghc-9.10.3
+
+-- Pins the Hackage snapshot and  every transitive dependency of LH.
+-- Must not be earlier than 2026-05-14
+index-state: 2026-06-18T23:49:23Z
 
 package lh-array-sort
     ghc-options: -O2
