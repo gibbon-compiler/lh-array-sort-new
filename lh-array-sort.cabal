@@ -50,6 +50,10 @@ library
       Properties.Partitions
       Properties.RangeProperties
 
+      -- Talk demos:
+      Basics
+      Proofs
+
       -- Add sorts here
       Insertion
 
@@ -84,6 +88,7 @@ library
       src
   build-depends:
       base,
+      bytestring,
       deepseq,
       containers,
       vector                >= 0.13 && < 0.14,

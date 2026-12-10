@@ -88,25 +88,29 @@ lem_insert_func_sorted xs x 1
   where
     a    = A.get xs 0
 lem_insert_func_sorted xs x i
-    | x < a     =   lem_isSortedBtw_build_right xs'' 0 (i
-                        ? lem_insert_func_sorted (A.set xs i a
-                              ? lem_isSortedBtw_set_right xs 0 i a
-                              ? lem_isSortedBtw_narrow xs' 0 0 (i-1) (i+1)
-                            ) x (i-1)
-                        ? toProof ( A.get xs'' (i-1)
-                                  ? lem_insert_func_boundary  xs' x (i-1)
-                                === max x (A.get xs' (i-2))
-                                  ? lma_gns xs i (i-2) a
-                                === max x (A.get xs (i-2))
-                            )
-                        ? lem_isSortedBtw_narrow xs 0 (i-2) i i
-                        ? toProof ( A.get xs'' i
-                                  ? lem_insert_func_untouched xs' x (i-1)
-                                === A.get xs'  i
-                                  ? lma_gs xs i a
-                                === A.get xs   (i-1)
-                            )
-                      )
+    | x < a     =
+        let -- the induction hypothesis: xs''[0..i) is sorted
+            sorted_prefix = lem_insert_func_sorted (A.set xs i a
+                                ? lem_isSortedBtw_set_right xs 0 i a
+                                ? lem_isSortedBtw_narrow xs' 0 0 (i-1) (i+1)
+                              ) x (i-1)
+            -- xs''[i-1] is max x xs[i-2], which is at most a
+            boundary      = toProof ( A.get xs'' (i-1)
+                                    ? lem_insert_func_boundary  xs' x (i-1)
+                                  === max x (A.get xs' (i-2))
+                                    ? lma_gns xs i (i-2) a
+                                  === max x (A.get xs (i-2))
+                                    )
+                          ? lem_isSortedBtw_narrow xs 0 (i-2) i i
+            -- xs''[i] is still a
+            untouched     = toProof ( A.get xs'' i
+                                    ? lem_insert_func_untouched xs' x (i-1)
+                                  === A.get xs'  i
+                                    ? lma_gs xs i a
+                                  === A.get xs   (i-1)
+                                    )
+        in  lem_isSortedBtw_build_right xs'' 0
+                (i ? sorted_prefix ? boundary ? untouched)
     | otherwise =   lem_isSortedBtw_set_right xs 0 i x
   where
     a    = A.get xs (i-1)
@@ -119,21 +123,24 @@ lem_insert_func_sorted xs x i
 lem_insert_func_equiv :: HasPrimOrd a => A.Array a -> a -> Int -> Proof
 lem_insert_func_equiv xs x 0 = ()
 lem_insert_func_equiv xs x i
-    | x < a     = toProof ( toBag (insert x (i-1) (set xs i a))
-                          ? lem_insert_func_equiv (set xs i a) x (i-1)
-                        === toBag (set (set xs           i (get xs (i-1))) (i-1) x) -- by the IH
-                          ? lma_gns xs i (i-1) x
-                          ? lma_gs  xs i       x
-                        === toBag (set (set xs           i (get (set xs i x) (i-1))) (i-1) (get (set xs i x) i))
-                          ? lem_set_twice xs i (get (set xs i x) (i-1)) x
-                        === toBag (set (set (set xs i x) i (get (set xs i x) (i-1))) (i-1) (get (set xs i x) i))
-                        === toBag (swap (set xs i x) i (i-1))
-                          ? lem_bag_swap (set xs i x) i (i-1)
-                        === toBag (set xs i x)
-                   )
+    | x < a     =
+        toProof ( toBag (insert_func xs x i)
+              === toBag (insert_func (set xs i a) x (i-1))
+                ? lem_insert_func_equiv (set xs i a) x (i-1)
+              === toBag (set (set xs i (get xs (i-1))) (i-1) x)  -- by the IH
+                ? lma_gns xs i (i-1) x
+                ? lma_gs  xs i       x
+              === toBag (set (set xs i (get ys (i-1))) (i-1) (get ys i))
+                ? lem_set_twice xs i (get ys (i-1)) x
+              === toBag (set (set ys i (get ys (i-1))) (i-1) (get ys i))
+              === toBag (swap ys i (i-1))
+                ? lem_bag_swap ys i (i-1)
+              === toBag ys
+                )
     | otherwise = ()
   where
-    a = A.get xs (i-1)
+    a  = A.get xs (i-1)
+    ys = A.set xs i x
 
 --------------------------------------------------------------------------------
 -- | Implementations
